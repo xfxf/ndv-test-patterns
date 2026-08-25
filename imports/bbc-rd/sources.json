@@ -1,0 +1,23 @@
+{
+  "collection": "BBC R&D simple-free-sync-seq-1",
+  "collection_url": "https://hbbtv-testing.virt.ch.bbc.co.uk/streams/simple-companion-seqs",
+  "archive_url": "https://hbbtv-testing.virt.ch.bbc.co.uk/res/simple-free-sync-seq-1.zip",
+  "license": "CC-BY-3.0",
+  "attribution": "(c) British Broadcasting Corporation | www.bbc.co.uk/rd",
+  "assets": [
+    {
+      "source": "simple-free-sync-seq-1/channel_a.companion/video.mp4",
+      "metadata": "simple-free-sync-seq-1/channel_a.companion/metadata.json",
+      "output": "bbc-rd-sync-sequence-a-720x576-25fps.mp4",
+      "sha256": "326642dba8198e38dda29ea120cf9ef5d9e577f96dd082391cbb8e44157f325b",
+      "description": "BBC R&D calibrated 15-minute flash/beep timing sequence A"
+    },
+    {
+      "source": "simple-free-sync-seq-1/channel_b.companion/video.mp4",
+      "metadata": "simple-free-sync-seq-1/channel_b.companion/metadata.json",
+      "output": "bbc-rd-sync-sequence-b-720x576-25fps.mp4",
+      "sha256": "134378835e0158a7205e30d53e2b80b53495b5955b1e44080d5c48ce43fff5fb",
+      "description": "BBC R&D calibrated 15-minute flash/beep timing sequence B"
+    }
+  ]
+}
