@@ -64,9 +64,9 @@ distributed to laptops.
 
 ## Regeneration
 
-Only contributors need the generation environment. Python 3.12+ generates PNG
-pixels using the standard library. A digest-pinned, multi-architecture FFmpeg
-container generates and probes the videos.
+Only contributors need the generation environment. Digest-pinned,
+multi-architecture Python and FFmpeg containers generate PNGs and videos, so
+the checked byte stream does not depend on the host Python or zlib version.
 
 ```bash
 make generate

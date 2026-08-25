@@ -18,6 +18,7 @@ from patterns import family_patterns
 ROOT = Path(__file__).resolve().parents[1]
 TOOLCHAIN = json.loads((ROOT / "toolchain.json").read_text(encoding="utf-8"))
 FFMPEG_IMAGE = str(TOOLCHAIN["ffmpeg_image"])
+PYTHON_IMAGE = str(TOOLCHAIN["python_image"])
 RESOLUTIONS = ((1280, 720), (1920, 1080), (3840, 2160))
 VIDEO_DURATION = 6
 
@@ -39,7 +40,7 @@ def _asset(path: Path, root: Path, **properties: Any) -> dict[str, Any]:
     }
 
 
-def generate_stills(output: Path) -> list[dict[str, Any]]:
+def _generate_stills_locally(output: Path) -> list[dict[str, Any]]:
     assets: list[dict[str, Any]] = []
     for width, height in RESOLUTIONS:
         for name, description, image, family in family_patterns(width, height):
@@ -57,6 +58,40 @@ def generate_stills(output: Path) -> list[dict[str, Any]]:
                     description=description,
                 )
             )
+    return assets
+
+
+def generate_stills(output: Path) -> list[dict[str, Any]]:
+    """Generate PNG bytes inside the digest-pinned Python/zlib environment."""
+    output.mkdir(parents=True, exist_ok=True)
+    metadata = output / ".stills-assets.json"
+    command = [
+        "docker",
+        "run",
+        "--rm",
+        "--user",
+        f"{os.getuid()}:{os.getgid()}",
+        "--entrypoint",
+        "python3",
+        "-v",
+        f"{ROOT}:/repo:ro",
+        "-v",
+        f"{output}:/output",
+        PYTHON_IMAGE,
+        "/repo/scripts/generate.py",
+        "--stills-only",
+        "--output",
+        "/output",
+        "--metadata",
+        "/output/.stills-assets.json",
+    ]
+    subprocess.run(command, check=True)
+    try:
+        assets = json.loads(metadata.read_text(encoding="utf-8"))
+    finally:
+        metadata.unlink(missing_ok=True)
+    if not isinstance(assets, list):
+        raise ValueError("pinned still generator returned invalid metadata")
     return assets
 
 
@@ -416,7 +451,8 @@ def generate(output: Path) -> None:
             },
         ],
         "generation": {
-            "python": "3.12+ standard library",
+            "python_image": PYTHON_IMAGE,
+            "python_version": TOOLCHAIN["python_version"],
             "ffmpeg_image": FFMPEG_IMAGE,
             "ffmpeg_version": TOOLCHAIN["ffmpeg_version"],
         },
@@ -430,8 +466,21 @@ def generate(output: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "output")
+    parser.add_argument("--stills-only", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--metadata", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    generate(args.output.resolve())
+    output = args.output.resolve()
+    if args.stills_only:
+        if args.metadata is None:
+            parser.error("--stills-only requires --metadata")
+        assets = _generate_stills_locally(output)
+        args.metadata.write_text(
+            json.dumps(assets, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+    else:
+        if args.metadata is not None:
+            parser.error("--metadata requires --stills-only")
+        generate(output)
     return 0
 
 

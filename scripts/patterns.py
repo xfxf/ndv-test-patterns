@@ -163,11 +163,16 @@ class Raster:
         path.write_bytes(encoded)
 
 
+def _text_width(value: str, scale: int) -> int:
+    advances = [len(FONT.get(character, FONT[" "])[0]) + 1 for character in value.upper()]
+    return max(0, sum(advances) * scale - scale)
+
+
 def _label(image: Raster, name: str) -> None:
     scale = max(2, image.height // 360)
     value = f"NDV {name} {image.width}X{image.height}"
     x, y = image.width // 25, image.height // 25
-    plaque_width = min(image.width - x * 2, (len(value) * 4 + 4) * scale)
+    plaque_width = min(image.width - x * 2, _text_width(value, scale) + 4 * scale)
     plaque_height = 9 * scale
     image.rect(x, y, plaque_width, plaque_height, (20, 20, 20))
     image.rect(x, y, plaque_width, scale, WHITE)
@@ -312,6 +317,15 @@ def cadence(width: int, height: int, odd: bool) -> Raster:
         patch_height,
         CYAN if odd else RED,
     )
+    state = "B CYAN" if odd else "A RED"
+    state_scale = max(2, height // 240)
+    image.text(
+        (width - _text_width(state, state_scale)) // 2,
+        height // 2 - 2 * state_scale,
+        state,
+        state_scale,
+        BLACK,
+    )
     image.border(max(1, height // 720), max(2, height // 360), WHITE)
     image.text(
         width // 12,
@@ -320,7 +334,7 @@ def cadence(width: int, height: int, odd: bool) -> Raster:
         max(2, height // 360),
         BLACK,
     )
-    _label(image, f"CADENCE {'B CYAN' if odd else 'A RED'}")
+    _label(image, "CADENCE TEST CENTRAL PATCH ALTERNATES")
     return image
 
 
@@ -388,7 +402,7 @@ def annotate(image: Raster, label: str) -> Raster:
     """Add an identification plaque while leaving most diagnostic pixels intact."""
     scale = max(2, image.height // 360)
     plaque_height = 11 * scale
-    plaque_width = min(image.width - 4 * scale, (len(label) * 4 + 4) * scale)
+    plaque_width = min(image.width - 4 * scale, _text_width(label, scale) + 4 * scale)
     x = (image.width - plaque_width) // 2
     y = (image.height - plaque_height) // 2
     image.rect(x, y, plaque_width, plaque_height, BLACK)
