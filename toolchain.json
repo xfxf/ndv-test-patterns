@@ -1,0 +1,6 @@
+{
+  "ffmpeg_image": "ghcr.io/linuxserver/ffmpeg:8.1.2@sha256:2e7000921be8de2704a4f27dfd3d988562697a346eaabb937a81046c306f0af7",
+  "ffmpeg_version": "8.1.2",
+  "python_image": "docker.io/library/python:3.14.0-slim@sha256:0aecac02dc3d4c5dbb024b753af084cafe41f5416e02193f1ce345d671ec966e",
+  "python_version": "3.14.0"
+}

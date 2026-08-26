@@ -1,0 +1,32 @@
+NDV Test Patterns
+Copyright 2026 Next Day Video contributors
+
+This project was inspired by the Apache-2.0 licensed timvideos/test-patterns
+project:
+
+    https://github.com/timvideos/test-patterns
+    commit 692e222d98d7581951d61082d0b6384b7e4b84e4
+
+The concepts extended here include fine-line, edge, circle, generated video
+source, and alternating complementary-colour cadence diagnostics. The source
+code and generated outputs in this repository are independently implemented.
+
+The flash/beep A/V sync design follows the measurement principles described in
+BBC Research & Development White Paper WHP 175, "The relative timing of the
+sound and vision components of a television signal". No BBC media is copied
+into the independently generated NDV files.
+
+The machine-readable probe and event-train design also draws on the
+Apache-2.0-licensed BBC R&D dvbcss-synctiming project at commit
+f9a1848a6406e866ff493506446036dadd3d6f8c.
+
+The unchanged channel A and B MP4 timing-test sequences and their metadata come
+from the BBC R&D simple-free-sync-seq-1 archive under CC BY 3.0:
+
+    https://hbbtv-testing.virt.ch.bbc.co.uk/streams/simple-companion-seqs
+
+Required attribution: (c) British Broadcasting Corporation | www.bbc.co.uk/rd
+
+The BBC README and complete CC BY 3.0 licence accompany the files. Their exact
+archive URL and SHA-256 checksums are in imports/bbc-rd/sources.json. Candidate
+clips with unclear or restrictive terms were not copied into this repository.
